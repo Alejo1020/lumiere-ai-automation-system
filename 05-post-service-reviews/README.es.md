@@ -2,8 +2,8 @@
 
 [🇬🇧 English](README.md) | 🇪🇸 Español
 
-> Parte del portafolio **Lumière Aesthetics** (P30–P36): un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
-> P30 captura el lead, P31 atiende y agenda por WhatsApp, P32 recupera a los leads que se quedan callados, P33 asegura que las clientas lleguen. **P34 se encarga de lo que pasa después de la cita**: un agradecimiento y una nota del 1 al 5 por WhatsApp. A las clientas contentas les llega el link de reseña en Google; las molestas llegan a la dueña en privado antes de que el problema se vuelva una reseña pública. A quien no llegó, un amable "te extrañamos, ¿reagendamos?".
+> Parte del portafolio **Lumière Aesthetics**: un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
+> La parte 1 captura el lead, la parte 2 atiende y agenda por WhatsApp, la parte 3 recupera a los leads que se quedan callados, la parte 4 asegura que las clientas lleguen. **La parte 5 se encarga de lo que pasa después de la cita**: un agradecimiento y una nota del 1 al 5 por WhatsApp. A las clientas contentas les llega el link de reseña en Google; las molestas llegan a la dueña en privado antes de que el problema se vuelva una reseña pública. A quien no llegó, un amable "te extrañamos, ¿reagendamos?".
 >
 > 💬 **WhatsApp o SMS:** la demo corre por WhatsApp, pero todos los mensajes salen por un solo bloque de envío compartido, así que el mismo sistema funciona por SMS (Twilio) sin cambiar la lógica.
 
@@ -15,26 +15,26 @@ Para un med spa, las reseñas de Google son la vitrina: las clientas nuevas comp
 
 - **Las clientas contentas no dejan reseña.** La recepción pide "¡déjanos una reseña!" al cobrar, cuando se acuerda; salen 2-3 reseñas al mes mientras la competencia tiene cientos.
 - **Las molestas sí la dejan, en público.** Una o dos reseñas malas al mes aparecen antes de que la dueña sepa que algo salió mal.
-- **Los no-shows se olvidan.** Después de los recordatorios (P33) algunas clientas igual faltan, y nadie las llama para reagendar.
+- **Los no-shows se olvidan.** Después de los recordatorios (parte 4) algunas clientas igual faltan, y nadie las llama para reagendar.
 
 Números de ejemplo para un spa como Lumière (~80 citas/mes, ~74 atendidas, ticket promedio ~$450): si cerca de la mitad responde la nota (~37), ~31 quedan contentas y reciben el link y ~35 % deja la reseña → **~11 reseñas/mes en vez de 2-3**; **~5 notas bajas al mes atajadas en privado**; recuperar 2 de ~5 no-shows → **~$900/mes**; y ~2 horas/semana que la recepción deja de gastar pidiendo reseñas y persiguiendo no-shows.
 
 ## Solución
 
-Dos workflows nuevos de n8n más una acción nueva `rate` en la asistente de WhatsApp construida en P31. Los mensajes que salen son plantillas fijas (sin IA); Claude solo se usa para entender la respuesta.
+Dos workflows nuevos de n8n más una acción nueva `rate` en la asistente de WhatsApp construida en la parte 2. Los mensajes que salen son plantillas fijas (sin IA); Claude solo se usa para entender la respuesta.
 
 ```
-P34a Post-Service (cada minuto)
+Post-Service (cada minuto)
   Read All Sheets (1 batchGet: Leads, Citas, Seguimientos, Calificaciones, Conversaciones, Escalamientos, Negocio, Servicios)
   → Pick Due Messages: a quién le toca qué mensaje ahora (y por qué a las demás no)
   → Build Message: plantilla fija estilo Meta, en español o inglés
-  → WhatsApp por P31e  |  email de respaldo por P32c si el WhatsApp falló
+  → WhatsApp por Send WhatsApp  |  email de respaldo por Send Email si el WhatsApp falló
   → Log to Seguimientos (cita_id, paso, canal)
 
-Ella responde por WhatsApp → P31b (de P31) lee la nota (Claude)
+Ella responde por WhatsApp → WhatsApp Inbound (de la parte 2) lee la nota (Claude)
   "Me fue súper bien" (sin número) → la asistente pide un número del 1 al 5
-  "5"                              → rate → P34b Rating
-P34b Rating
+  "5"                              → rate → Rating
+Rating
   → fila en Calificaciones
   → 4-5: respuesta fija con el link de reseña en Google
   → 1-3: disculpa + "¿qué pasó?", caso en Escalamientos (queja), alerta por WhatsApp a la dueña;
@@ -77,7 +77,7 @@ Costo por mensaje: **$0 de IA** en las plantillas; leer la respuesta es una llam
 
 - Los mensajes post-cita salen fuera de la ventana de 24 h de WhatsApp, así que necesitan plantillas aprobadas por Meta; ya están armadas como plantilla + variables.
 - El link de reseña es el de "escribir una reseña" del Google Business Profile de la clínica.
-- Para usar SMS en vez de WhatsApp solo cambia el bloque de envío (P31e).
+- Para usar SMS en vez de WhatsApp solo cambia el bloque de envío (Send WhatsApp).
 
 ## Stack técnico
 
@@ -90,14 +90,14 @@ n8n (self-hosted, Docker) · Claude API (Sonnet, solo para leer la respuesta) ·
 | `../02-whatsapp-ai-agent-booking/p31b-whatsapp-inbound.json` | Actualizado: acción nueva `rate`, "cita por calificar" en el estado en vivo |
 | `../02-whatsapp-ai-agent-booking/p31d-client-context.json` | Actualizado: también devuelve la cita por calificar y sus notas anteriores |
 
-Reutiliza: `P31e Send WhatsApp`, `P32c Send Email`, `P31b WhatsApp Inbound`, `P31d Client Context`. Todos los IDs y credenciales de los JSON son placeholders (`YOUR_...`).
+Reutiliza: `Send WhatsApp`, `Send Email`, `WhatsApp Inbound`, `Client Context`. Todos los IDs y credenciales de los JSON son placeholders (`YOUR_...`).
 
 ## Aprendizajes técnicos clave
 
 - **Plantillas fijas al salir, IA solo al entrar.** El agradecimiento, el recordatorio y el "te extrañamos" son plantillas: gratis, instantáneas y justo lo que Meta aprueba. Claude solo lee la respuesta, y el seguimiento (link o disculpa) también es un mensaje fijo, así el link nunca sale mal.
 - **Nunca adivinar la nota.** "Me encantó" no es un 5. La asistente pide el número una vez, y el parser solo acepta un entero del 1 al 5 cuando de verdad hay una cita esperando nota.
 - **Una nota baja no es un escalamiento normal.** "2, me hicieron esperar" se guarda como nota *y* abre un caso de queja desde la pieza de calificación, así la dueña recibe la nota, el comentario y el contexto en una sola alerta.
-- **Reutilizar la regla "caso abierto = silencio".** Después de una nota baja la asistente deja de responder y le reenvía al equipo sus mensajes: el mismo mecanismo de escalamiento de P31, sin lógica nueva.
+- **Reutilizar la regla "caso abierto = silencio".** Después de una nota baja la asistente deja de responder y le reenvía al equipo sus mensajes: el mismo mecanismo de escalamiento de la parte 2, sin lógica nueva.
 - **Respaldo por email a partir del estado de entrega.** La decisión lee el status callback de Twilio (`failed / undelivered`) en el registro del chat; un WhatsApp fallido se vuelve un email al minuto siguiente, y solo una vez.
 - **Los sub-workflows tienen que estar publicados.** Llamar a uno sin publicar falla con "Workflow is not active and cannot be executed"; las piezas compartidas se publican aunque no tengan disparador propio.
 - **El historial viejo se puede colar en las respuestas.** Una prueba que movió una cita a mano dejó una hora vieja en el historial y la asistente la "corrigió" sin que nadie preguntara; el prompt ahora dice que responda solo lo del último mensaje.

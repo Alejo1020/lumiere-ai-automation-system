@@ -2,8 +2,8 @@
 
 [🇬🇧 English](README.md) | 🇪🇸 Español
 
-> Hace parte del portafolio **Lumière Aesthetics** (P30–P36): un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
-> P30 captura el lead en la landing. **P31 le responde por WhatsApp en segundos, resuelve sus dudas con los datos reales del spa y le agenda la cita en Google Calendar, sin recepcionista.** Una persona solo interviene en 5 casos concretos.
+> Hace parte del portafolio **Lumière Aesthetics**: un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
+> La parte 1 captura el lead en la landing. **La parte 2 le responde por WhatsApp en segundos, resuelve sus dudas con los datos reales del spa y le agenda la cita en Google Calendar, sin recepcionista.** Una persona solo interviene en 5 casos concretos.
 >
 > 💬 **WhatsApp o SMS:** la demo corre por WhatsApp, pero todos los mensajes salen por un solo bloque de envío compartido, así que el mismo sistema funciona por SMS (Twilio) sin cambiar la lógica.
 
@@ -20,25 +20,25 @@ Un med spa paga por cada lead, y después pierde muchos en el espacio entre "me 
 
 ## Solución
 
-Siete workflows de n8n que funcionan como uno solo: tres que hacen el trabajo y cuatro **piezas compartidas** que reutiliza el resto del portafolio (P32–P35).
+Siete workflows de n8n que funcionan como uno solo: tres que hacen el trabajo y cuatro **piezas compartidas** que reutiliza el resto del portafolio (partes 3 a 6).
 
 ```
-LANDING (P30) ── lead nuevo ──► P31a First Contact ── WhatsApp en ~3 s
-                                                        │
-                                          ella responde por WhatsApp
-                                                        ▼
-P31b WhatsApp Inbound (webhook de Twilio, la única puerta de WhatsApp del spa)
-  Ack Twilio → Parse → P31d Client Context (quién es, su cita, caso abierto, historial)
+LANDING (parte 1) ── lead nuevo ──► First Contact ── WhatsApp en ~3 s
+                                                      │
+                                        ella responde por WhatsApp
+                                                      ▼
+WhatsApp Inbound (webhook de Twilio, la única puerta de WhatsApp del spa)
+  Ack Twilio → Parse → Client Context (quién es, su cita, caso abierto, historial)
   → Ruta: número desconocido = ignorar │ palabra de baja = confirmar y parar │ caso abierto = reenviar al equipo
-  → P31f Availability (horarios libres de 1 hora desde Google Calendar)
+  → Availability (horarios libres de 1 hora desde Google Calendar)
   → Claude Sonnet (reglas + datos del spa desde el Sheet, en caché) → JSON {reply, action, booking}
   → acción:
        reply                        → enviar
-       book / reschedule / cancel   → P31g Booking (vuelve a mirar el calendario, escribe en Calendar + Citas)
+       book / reschedule / cancel   → Booking (vuelve a mirar el calendario, escribe en Calendar + Citas)
        escalate (solo 5 casos)      → Escalamientos + alerta por WhatsApp al equipo, el agente calla
-  → P31e Send WhatsApp (envía + registra) → Leads.estado
+  → Send WhatsApp (envía + registra) → Leads.estado
 
-P31c Delivery Status ◄── avisos de Twilio: delivered / read / failed
+Delivery Status ◄── avisos de Twilio: delivered / read / failed
   (si la apertura nunca llegó → lead = contacto_fallido)
 ```
 
@@ -55,7 +55,7 @@ P31c Delivery Status ◄── avisos de Twilio: delivered / read / failed
 
 Medido en pruebas reales de punta a punta (landing → WhatsApp → Google Calendar):
 
-| Métrica | Antes (recepción típica) | Con P31 |
+| Métrica | Antes (recepción típica) | Con la parte 2 |
 |---|---|---|
 | Primera respuesta a un lead nuevo | horas (o el siguiente día hábil) | **~3 segundos, 24/7** |
 | Respuesta a cada mensaje de la clienta | depende de la recepción | **~6–10 segundos** |
@@ -82,15 +82,15 @@ La demo usa el Sandbox de WhatsApp de Twilio. Con un negocio real:
 - Plantillas aprobadas por Meta para mensajes fuera de la ventana de 24 h.
 - Un dominio fijo en vez de un Quick Tunnel.
 - Que un abogado revise el texto de consentimiento.
-- Para usar SMS en vez de WhatsApp solo cambia un workflow (P31e, el bloque de envío).
+- Para usar SMS en vez de WhatsApp solo cambia un workflow (Send WhatsApp, el bloque de envío).
 
 ## Stack técnico
 
-n8n (self-hosted, Docker) · Claude API (Sonnet, prompt caching, salida JSON) · Twilio WhatsApp (sandbox) · Google Sheets API · Google Calendar API (freeBusy + eventos) · Cloudflare Tunnel · Cloudflare Pages (landing, P30)
+n8n (self-hosted, Docker) · Claude API (Sonnet, prompt caching, salida JSON) · Twilio WhatsApp (sandbox) · Google Sheets API · Google Calendar API (freeBusy + eventos) · Cloudflare Tunnel · Cloudflare Pages (landing, parte 1)
 
 | Workflow | Función |
 |---|---|
-| `p31a-first-contact.json` | WhatsApp de apertura en el instante en que P30 guarda un lead nuevo |
+| `p31a-first-contact.json` | WhatsApp de apertura en el instante en que la parte 1 guarda un lead nuevo |
 | `p31b-whatsapp-inbound.json` | Puerta única de WhatsApp: ruteo, Claude, escalamiento, agenda y respuesta |
 | `p31c-delivery-status.json` | Avisos de estado de Twilio → estado de entrega y aperturas fallidas |
 | `p31d-client-context.json` | Compartida: foto completa de la clienta con todas las hojas en una sola lectura |
@@ -110,4 +110,4 @@ Todos los IDs, números y credenciales de los JSON son placeholders (`YOUR_...`)
 - **Twilio acepta y falla después.** Un 201 con SID no significa entregado. Cada mensaje lleva un `StatusCallback`; el estado solo avanza (los avisos llegan desordenados) y una apertura fallida marca el lead como `contacto_fallido` (prueba real: error 63015 en ~3 s).
 - **El sandbox de Twilio se come el `STOP`.** Desconecta el número y el mensaje nunca llega al webhook. La baja se probó con `BAJA`/`UNSUBSCRIBE`; con un número real el STOP sí llega y el flujo lo maneja.
 - **Valores seguros por defecto.** Si no se puede leer la respuesta de Claude → respuesta segura + escalamiento. Si el horario se ocupó en el último segundo → el "¡listo!" se reemplaza por tres horarios libres reales. Los números desconocidos no reciben nada. Un tope diario de respuestas protege contra abuso y costo.
-- **Escrituras seguras con ejecuciones simultáneas.** Las filas nuevas usan `values:append` de la API de Sheets (atómico) en vez del nodo de Sheets de n8n, que en P30 pisaba filas cuando corrían varias ejecuciones a la vez.
+- **Escrituras seguras con ejecuciones simultáneas.** Las filas nuevas usan `values:append` de la API de Sheets (atómico) en vez del nodo de Sheets de n8n, que en la parte 1 pisaba filas cuando corrían varias ejecuciones a la vez.

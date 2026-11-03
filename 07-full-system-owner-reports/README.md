@@ -2,8 +2,8 @@
 
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-> Flagship of the **Lumière Aesthetics** portfolio (P30–P36): one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> P30 captures the lead, P31 answers and books on WhatsApp, P32 brings back quiet leads, P33 makes sure booked clients show up, P34 asks for the rating and the review, P35 brings past clients back. **P36 turns the six into one system and proves its value in money every week and every month** — and adds a pixel-art "AI office" to show the whole thing working live in a sales call.
+> Flagship of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
+> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back quiet leads, part 4 makes sure booked clients show up, part 5 asks for the rating and the review, part 6 brings past clients back. **Part 7 turns the six into one system and proves its value in money every week and every month** — and adds a pixel-art "AI office" to show the whole thing working live in a sales call.
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
@@ -21,41 +21,41 @@ A med spa owner who buys automation ends up paying several monthly retainers —
 
 ## Solution
 
-Five new n8n workflows on top of P30–P35, plus small changes to the existing ones. Every flow emits its milestones in one format; reports read the same Google Sheet the agents write; the owner edits the assumptions.
+Five new n8n workflows on top of parts 1–6, plus small changes to the existing ones. Every flow emits its milestones in one format; reports read the same Google Sheet the agents write; the owner edits the assumptions.
 
 ```
-Every flow (P30, P31b, P31g, P32a, P33a, P34a, P34b, P35a, Error Alert)
-  └─ milestone → P36a Office Event → Eventos sheet  (lead arrives, booking, touch sent, reminder confirmed,
-                                                      review, client came back, escalation, error)
+Every flow (Lead Capture, WhatsApp Inbound, Booking, Nurture Sequences, Appointment Reminders, Post-Service, Rating, Retention, Error Alert)
+  └─ milestone → Office Event → Eventos sheet  (lead arrives, booking, touch sent, reminder confirmed,
+                                                review, client came back, escalation, error)
 
 Owner, in the moment (WhatsApp, only when she must act)
-  escalation (P31b) · low rating (P34b) · system failure (Error Alert: plain words, max 1 per flow every 30 min)
+  escalation (WhatsApp Inbound) · low rating (Rating) · system failure (Error Alert: plain words, max 1 per flow every 30 min)
 
 Owner, every Monday 8 AM (WhatsApp, 30 seconds)          Owner, day 1 of each month (branded email)
-  P36b Weekly Summary                                      P36c Monthly ROI
-    → P36d Metrics (one set of numbers)                      → P36d Metrics (month vs. previous calendar month)
+  Weekly Summary                                           Monthly ROI
+    → Metrics (one set of numbers)                           → Metrics (month vs. previous calendar month)
     → fixed template, zero lines hidden                      → Sonnet writes a 3-sentence note; every number it
-    → P31e WhatsApp                                            writes must exist in the data, else a fixed note
+    → Send WhatsApp                                            writes must exist in the data, else a fixed note
                                                              → 6 KPI tiles, month over month, "how we calculate it"
-                                                             → P32c email (internal mode)
+                                                             → Send Email (internal mode)
 
 Live demo: AI office (Cloudflare Pages)
   simulation: replays a demo month in ~4 minutes, no n8n, no tokens, no messages
-  live: polls P36e Office Feed (read-only webhook, first names only, numbers cached 5 min)
+  live: polls Office Feed (read-only webhook, first names only, numbers cached 5 min)
 ```
 
-**How the value is calculated (`P36d`, visible to the owner in the email):**
+**How the value is calculated (`Metrics`, visible to the owner in the email):**
 
 | Item | Formula | Source |
 |---|---|---|
 | Hours saved | tasks the system did × minutes a person would take × $/hour | Sheets + `ROI` sheet |
 | No-shows avoided | reminded visits × no-show rate without the system (20 %) − actual no-shows | `Citas`, `Seguimientos`, `ROI` |
-| Recovered bookings | bookings made after a follow-up (P32) or touch-up message (P35), at the service's starting price | `Citas`, `Seguimientos`, `Servicios` |
+| Recovered bookings | bookings made after a follow-up (part 3) or touch-up message (part 6), at the service's starting price | `Citas`, `Seguimientos`, `Servicios` |
 | ROI | (hours + no-shows avoided + recovered) ÷ monthly retainer | all of the above |
 
 All assumptions live in a `ROI` sheet the owner can edit ($22/h front desk, minutes per task, 20 % base no-show rate, $175 per consultation, retainer). The agents never read it.
 
-**The AI office:** six rooms, one AI agent each (Reception P30, Client Care P31, Follow-up P32, Scheduling P33, Post-visit P34, Loyalty P35), the owner's office with live numbers, an escalation door with a bell and an event log. Only milestones animate: a client walks into Reception, an appointment card flies from Client Care to Scheduling, a star in Post-visit, a heart in Loyalty, the bell rings on an escalation. **Outside business hours the office goes dark but the screens stay on: "after hours — the AI keeps answering".**
+**The AI office:** six rooms, one AI agent each (Reception, Client Care, Follow-up, Scheduling, Post-visit, Loyalty), the owner's office with live numbers, an escalation door with a bell and an event log. Only milestones animate: a client walks into Reception, an appointment card flies from Client Care to Scheduling, a star in Post-visit, a heart in Loyalty, the bell rings on an escalation. **Outside business hours the office goes dark but the screens stay on: "after hours — the AI keeps answering".**
 
 ## Business Result
 
@@ -85,7 +85,7 @@ Running cost: the monthly note is one Sonnet call (< $0.01); everything else is 
 
 ## Tech Stack
 
-n8n (self-hosted, Docker) · Claude API (Sonnet: monthly note; the P31 assistant) · Twilio WhatsApp (sandbox) · Gmail · Google Sheets API · Google Calendar · Cloudflare Pages (office) · Cloudflare Tunnel · plain HTML/CSS/JS + Canvas (no frameworks)
+n8n (self-hosted, Docker) · Claude API (Sonnet: monthly note; the part 2 assistant) · Twilio WhatsApp (sandbox) · Gmail · Google Sheets API · Google Calendar · Cloudflare Pages (office) · Cloudflare Tunnel · plain HTML/CSS/JS + Canvas (no frameworks)
 
 | File | Role |
 |---|---|

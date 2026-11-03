@@ -2,8 +2,8 @@
 
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-> Part of the **Lumière Aesthetics** portfolio (P30–P36): one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> P30 captures the lead on the landing page. **P31 answers her on WhatsApp within seconds, solves her questions with the spa's real data and books the appointment in Google Calendar, with no receptionist involved.** A person only steps in for 5 specific cases.
+> Part of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
+> Part 1 captures the lead on the landing page. **Part 2 answers her on WhatsApp within seconds, solves her questions with the spa's real data and books the appointment in Google Calendar, with no receptionist involved.** A person only steps in for 5 specific cases.
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
@@ -20,25 +20,25 @@ A med spa pays for every lead, and then loses many of them in the gap between "I
 
 ## Solution
 
-Seven n8n workflows that work as one system: three that do the work and four **shared pieces** that the rest of the portfolio (P32–P35) reuses.
+Seven n8n workflows that work as one system: three that do the work and four **shared pieces** that the rest of the portfolio (parts 3–6) reuses.
 
 ```
-LANDING (P30) ── new lead ──► P31a First Contact ── WhatsApp in ~3 s
-                                                     │
-                                       she replies on WhatsApp
-                                                     ▼
-P31b WhatsApp Inbound (Twilio webhook, the clinic's single WhatsApp door)
-  Ack Twilio → Parse → P31d Client Context (who she is, appointment, open case, history)
+LANDING (part 1) ── new lead ──► First Contact ── WhatsApp in ~3 s
+                                                   │
+                                     she replies on WhatsApp
+                                                   ▼
+WhatsApp Inbound (Twilio webhook, the clinic's single WhatsApp door)
+  Ack Twilio → Parse → Client Context (who she is, appointment, open case, history)
   → Route: unknown number = ignore │ opt-out word = confirm + stop │ open case = forward to team
-  → P31f Availability (free 1-hour slots from Google Calendar)
+  → Availability (free 1-hour slots from Google Calendar)
   → Claude Sonnet (rules + spa data from the Sheet, cached) → JSON {reply, action, booking}
   → action:
        reply                    → send
-       book / reschedule/cancel → P31g Booking (re-checks the calendar, writes Calendar + Citas)
+       book / reschedule/cancel → Booking (re-checks the calendar, writes Calendar + Citas)
        escalate (5 cases only)  → Escalamientos + WhatsApp alert to the team, agent goes quiet
-  → P31e Send WhatsApp (sends + logs) → Leads.estado
+  → Send WhatsApp (sends + logs) → Leads.estado
 
-P31c Delivery Status ◄── Twilio status callbacks: delivered / read / failed
+Delivery Status ◄── Twilio status callbacks: delivered / read / failed
   (if the opener never arrived → lead = contacto_fallido)
 ```
 
@@ -55,7 +55,7 @@ P31c Delivery Status ◄── Twilio status callbacks: delivered / read / faile
 
 Measured in real end-to-end tests (landing → WhatsApp → Google Calendar):
 
-| Metric | Before (typical front desk) | With P31 |
+| Metric | Before (typical front desk) | With part 2 |
 |---|---|---|
 | First reply to a new lead | hours (or next business day) | **~3 seconds, 24/7** |
 | Reply to each client message | depends on the front desk | **~6–10 seconds** |
@@ -82,15 +82,15 @@ The demo uses the Twilio WhatsApp Sandbox. With a real business:
 - Meta-approved templates for messages outside the 24-hour window.
 - A fixed domain instead of a quick tunnel.
 - The consent text reviewed by a lawyer.
-- For SMS instead of WhatsApp, only one workflow changes (P31e, the sending block).
+- For SMS instead of WhatsApp, only one workflow changes (Send WhatsApp, the sending block).
 
 ## Tech Stack
 
-n8n (self-hosted, Docker) · Claude API (Sonnet, prompt caching, JSON output) · Twilio WhatsApp (sandbox) · Google Sheets API · Google Calendar API (freeBusy + events) · Cloudflare Tunnel · Cloudflare Pages (landing, P30)
+n8n (self-hosted, Docker) · Claude API (Sonnet, prompt caching, JSON output) · Twilio WhatsApp (sandbox) · Google Sheets API · Google Calendar API (freeBusy + events) · Cloudflare Tunnel · Cloudflare Pages (landing, part 1)
 
 | Workflow | Role |
 |---|---|
-| `p31a-first-contact.json` | Opening WhatsApp the moment P30 saves a new lead |
+| `p31a-first-contact.json` | Opening WhatsApp the moment part 1 saves a new lead |
 | `p31b-whatsapp-inbound.json` | Single WhatsApp door: routing, Claude, escalation, booking, reply |
 | `p31c-delivery-status.json` | Twilio status callbacks → delivery status, failed openers |
 | `p31d-client-context.json` | Shared: full client picture from all sheets in one read |
@@ -110,4 +110,4 @@ All IDs, numbers and credentials in the JSON files are placeholders (`YOUR_...`)
 - **Twilio accepts and fails later.** A 201 + SID does not mean delivered. Every message carries a `StatusCallback`; status only moves forward (callbacks arrive out of order) and a failed opener marks the lead `contacto_fallido` (real test: error 63015 in ~3 s).
 - **The Twilio sandbox swallows `STOP`.** It disconnects the number and the message never reaches the webhook. Opt-out was tested with `BAJA`/`UNSUBSCRIBE`; a real sender delivers STOP and the flow handles it.
 - **Safe defaults everywhere.** Unparseable Claude output → safe reply + escalation; a slot taken at the last second → the "booked!" reply is replaced with three real free slots; unknown numbers get nothing; a daily reply cap protects against abuse and cost.
-- **Concurrency-safe writes.** New rows use the Sheets API `values:append` (atomic) instead of the n8n Sheets node, which overwrote rows under simultaneous executions in P30.
+- **Concurrency-safe writes.** New rows use the Sheets API `values:append` (atomic) instead of the n8n Sheets node, which overwrote rows under simultaneous executions in part 1.

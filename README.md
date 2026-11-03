@@ -90,7 +90,7 @@ docs/screenshots/
 
 Each part has a `README.md` (English) and `README.es.md` (Spanish) with the problem, the solution, tested results and the technical learnings.
 
-**Workflow names.** Inside n8n each workflow carries a short prefix (for example `P31b - Lumière WhatsApp Inbound`) so the workflows of each part sort together. The READMEs use the same prefixes when they refer to a specific workflow: P30 = part 1, P31 = part 2 … P36 = part 7.
+**Workflow names.** The READMEs refer to each workflow by its name (for example `WhatsApp Inbound` or `Send WhatsApp`). Each part's folder holds the `.json` files of its workflows.
 
 **Importing a workflow.** n8n → *Import from file* → pick the `.json`. All IDs, phone numbers, emails and credentials are placeholders (`YOUR_...`): replace them and connect your own credentials (Twilio, Google, Anthropic).
 

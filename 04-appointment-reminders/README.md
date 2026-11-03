@@ -2,8 +2,8 @@
 
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-> Part of the **Lumière Aesthetics** portfolio (P30–P36): one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> P30 captures the lead, P31 answers and books on WhatsApp, P32 brings back the leads who went quiet. **P33 makes sure booked clients actually show up**: a reminder cascade before every appointment where she confirms, reschedules or cancels in one message, and a cancelled slot goes straight back to the calendar.
+> Part of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
+> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back the leads who went quiet. **Part 4 makes sure booked clients actually show up**: a reminder cascade before every appointment where she confirms, reschedules or cancels in one message, and a cancelled slot goes straight back to the calendar.
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
@@ -21,20 +21,20 @@ Example numbers for a spa like Lumière (~80 appointments/month, average ticket 
 
 ## Solution
 
-One new n8n workflow plus a new `confirm` action in the shared pieces built in P31. Reminders are fixed templates (no AI), so they cost nothing beyond the message itself.
+One new n8n workflow plus a new `confirm` action in the shared pieces built in part 2. Reminders are fixed templates (no AI), so they cost nothing beyond the message itself.
 
 ```
-P33a Appointment Reminders (every minute)
+Appointment Reminders (every minute)
   Read All Sheets (1 batchGet: Leads, Citas, Seguimientos, Negocio, Servicios)
   → Pick Due Reminders: which appointment needs which step right now (and why the others don't)
   → Build Reminder: fixed Meta-style template, Spanish or English, "today / tomorrow / weekday", time, service, address
-  → P31e Send WhatsApp (logs it in the chat history, so the assistant sees it)
+  → Send WhatsApp (logs it in the chat history, so the assistant sees it)
   → Log to Seguimientos (cita_id, round = appointment start, step)
 
-She replies on WhatsApp → P31b (built in P31): the assistant reads the reminder in the history
-  "Yes, I'll be there"   → confirm    → P31g: Citas = confirmada + event turns green in Google Calendar
-  "Can we move it?"      → reschedule → P31g: real free slots, same event moved
-  "I can't make it"      → cancel     → P31g: event deleted, the slot is free again
+She replies on WhatsApp → WhatsApp Inbound (built in part 2): the assistant reads the reminder in the history
+  "Yes, I'll be there"   → confirm    → Booking: Citas = confirmada + event turns green in Google Calendar
+  "Can we move it?"      → reschedule → Booking: real free slots, same event moved
+  "I can't make it"      → cancel     → Booking: event deleted, the slot is free again
 ```
 
 | Step | When (production) | Template |
@@ -70,11 +70,11 @@ Cost per reminder: **$0 in AI** (fixed templates) — only the WhatsApp/SMS mess
 ## Going to Production
 
 - Reminders go outside WhatsApp's 24-hour window, so they need Meta-approved *utility* templates. They are already built as template + variables.
-- For SMS instead of WhatsApp, only the sending block changes (P31e).
+- For SMS instead of WhatsApp, only the sending block changes (Send WhatsApp).
 
 ## Tech Stack
 
-n8n (self-hosted, Docker) · Twilio WhatsApp (sandbox) · Google Calendar API · Google Sheets API · Claude API (only in P31's assistant, for the replies) · Cloudflare Tunnel
+n8n (self-hosted, Docker) · Twilio WhatsApp (sandbox) · Google Calendar API · Google Sheets API · Claude API (only in part 2's assistant, for the replies) · Cloudflare Tunnel
 
 | Workflow | Role |
 |---|---|
@@ -82,12 +82,12 @@ n8n (self-hosted, Docker) · Twilio WhatsApp (sandbox) · Google Calendar API ·
 | `../02-whatsapp-ai-agent-booking/p31b-whatsapp-inbound.json` | Updated: new `confirm` action for replies to a reminder |
 | `../02-whatsapp-ai-agent-booking/p31g-booking.json` | Updated: `confirm` op (status + green event); reschedule clears the green |
 
-Reuses from P31: `P31e Send WhatsApp`, `P31b WhatsApp Inbound`, `P31g Booking`. All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
+Reuses from part 2: `Send WhatsApp`, `WhatsApp Inbound`, `Booking`. All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
 
 ## Key Technical Learnings
 
 - **No AI where a template is better.** Reminders are transactional (Meta *utility* templates). Fixed text + variables is free, instant, can't hallucinate a time, and is exactly what Meta approves. AI is used only where it adds value: understanding her reply.
-- **One door for WhatsApp replies.** Replies to reminders go through the same assistant (P31b) that already reschedules and cancels, so "yes", "can we do 3 pm instead?" or "I'm sick, cancel it" all just work. The reminder is logged in the chat history, so the assistant knows what she is answering.
+- **One door for WhatsApp replies.** Replies to reminders go through the same assistant (WhatsApp Inbound) that already reschedules and cancels, so "yes", "can we do 3 pm instead?" or "I'm sick, cancel it" all just work. The reminder is logged in the chat history, so the assistant knows what she is answering.
 - **A "yes" is not always a confirmation.** The prompt separates a "yes" to a reminder (`confirm`) from a "yes" to a new booking question (`book`).
 - **Round = appointment start time.** Storing the start time each reminder was sent for makes a reschedule start a fresh cascade with no extra columns or resets.
 - **Latest step only, and never right after a change.** Missed steps are skipped (no bursts after downtime), and a step whose time passed before she booked or confirmed is skipped too.

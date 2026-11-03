@@ -2,8 +2,8 @@
 
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-> Part of the **Lumière Aesthetics** portfolio (P30–P36): one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> P30 captures the lead, P31 answers and books on WhatsApp, P32 brings back quiet leads, P33 makes sure booked clients show up, P34 asks for the rating and the review. **P35 brings past clients back without paying for ads**: a touch-up reminder when her treatment is due (Botox every ~3 months, HydraFacial every month…) and a "we miss you" with a welcome-back offer when she hasn't come in a while. If she answers "yes", the same WhatsApp assistant books her on the spot.
+> Part of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
+> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back quiet leads, part 4 makes sure booked clients show up, part 5 asks for the rating and the review. **Part 6 brings past clients back without paying for ads**: a touch-up reminder when her treatment is due (Botox every ~3 months, HydraFacial every month…) and a "we miss you" with a welcome-back offer when she hasn't come in a while. If she answers "yes", the same WhatsApp assistant books her on the spot.
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
@@ -21,18 +21,18 @@ Example numbers for a spa like Lumière (~350 clients served, average ticket ~$4
 
 ## Solution
 
-One new n8n workflow plus a new rule in the WhatsApp assistant built in P31. Outgoing messages are fixed templates (no AI); Claude is used only to understand her reply and book.
+One new n8n workflow plus a new rule in the WhatsApp assistant built in part 2. Outgoing messages are fixed templates (no AI); Claude is used only to understand her reply and book.
 
 ```
-P35a Retention (every minute)
+Retention (every minute)
   Read All Sheets (1 batchGet: Leads, Citas, Seguimientos, Calificaciones, Conversaciones, Escalamientos, Negocio, Servicios)
   → Pick Due Messages: based on her LAST visit, who needs which message now (and why the others don't)
   → Build Message: fixed Meta-style template, Spanish or English; the offer text comes from the Negocio sheet
-  → WhatsApp via P31e  |  email fallback via P32c if the WhatsApp failed
+  → WhatsApp via Send WhatsApp  |  email fallback via Send Email if the WhatsApp failed
   → Log to Seguimientos (sequence, round = her last visit, step, channel)
 
-She replies on WhatsApp → P31b (built in P31) sees "RETENTION MESSAGE" in its live state
-  "Sí, quiero volver"   → she is a returning client: which treatment? → free slots → confirm → book (P31g)
+She replies on WhatsApp → WhatsApp Inbound (built in part 2) sees "RETENTION MESSAGE" in its live state
+  "Sí, quiero volver"   → she is a returning client: which treatment? → free slots → confirm → book (Booking)
   "No, gracias"         → one warm sentence, no insisting
   "How do I get the $50?" → repeats the offer exactly; the team applies it at the visit (never invents another)
 ```
@@ -74,7 +74,7 @@ Cost per message: **$0 in AI** for the outgoing templates; reading her reply is 
 ## Going to Production
 
 - These are marketing messages outside WhatsApp's 24-hour window, so they need Meta-approved *marketing* templates and a clear opt-out; they are already built as template + variables.
-- For SMS instead of WhatsApp, only the sending block changes (P31e).
+- For SMS instead of WhatsApp, only the sending block changes (Send WhatsApp).
 
 ## Tech Stack
 
@@ -85,7 +85,7 @@ n8n (self-hosted, Docker) · Claude API (Sonnet, only to read the reply and book
 | `p35a-retention.json` | Scheduler: picks touch-up / reactivation per client, fills the template, sends (WhatsApp or email fallback), logs |
 | `../02-whatsapp-ai-agent-booking/p31b-whatsapp-inbound.json` | Updated: touch-up / we-miss-you rule and "RETENTION MESSAGE" (with the exact offer) in the live state; offer keys hidden from general facts |
 
-Reuses: `P31e Send WhatsApp`, `P32c Send Email`, `P31b WhatsApp Inbound`, `P31d Client Context`, `P31g Booking`. All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
+Reuses: `Send WhatsApp`, `Send Email`, `WhatsApp Inbound`, `Client Context`, `Booking`. All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
 
 ## Key Technical Learnings
 

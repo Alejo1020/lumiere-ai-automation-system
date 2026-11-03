@@ -2,8 +2,8 @@
 
 [🇬🇧 English](README.md) | 🇪🇸 Español
 
-> Parte del portafolio **Lumière Aesthetics** (P30–P36): un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
-> P30 captura el lead, P31 atiende y agenda por WhatsApp, P32 recupera a los leads que se quedaron callados. **P33 se asegura de que las clientas que agendaron sí lleguen**: recordatorios en cascada antes de cada cita, donde ella confirma, reprograma o cancela en un mensaje, y el espacio cancelado vuelve de inmediato al calendario.
+> Parte del portafolio **Lumière Aesthetics**: un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
+> La parte 1 captura el lead, la parte 2 atiende y agenda por WhatsApp, la parte 3 recupera a los leads que se quedaron callados. **La parte 4 se asegura de que las clientas que agendaron sí lleguen**: recordatorios en cascada antes de cada cita, donde ella confirma, reprograma o cancela en un mensaje, y el espacio cancelado vuelve de inmediato al calendario.
 >
 > 💬 **WhatsApp o SMS:** la demo corre por WhatsApp, pero todos los mensajes salen por un solo bloque de envío compartido, así que el mismo sistema funciona por SMS (Twilio) sin cambiar la lógica.
 
@@ -21,20 +21,20 @@ Números de ejemplo para un spa como Lumière (~80 citas al mes, ticket promedio
 
 ## Solución
 
-Un workflow nuevo de n8n más una acción nueva, `confirm`, en las piezas compartidas que se construyeron en P31. Los recordatorios son plantillas fijas (sin IA), así que no cuestan nada aparte del mensaje.
+Un workflow nuevo de n8n más una acción nueva, `confirm`, en las piezas compartidas que se construyeron en la parte 2. Los recordatorios son plantillas fijas (sin IA), así que no cuestan nada aparte del mensaje.
 
 ```
-P33a Appointment Reminders (cada minuto)
+Appointment Reminders (cada minuto)
   Read All Sheets (1 batchGet: Leads, Citas, Seguimientos, Negocio, Servicios)
   → Pick Due Reminders: a qué cita le toca qué paso ahora (y por qué a las demás no)
   → Build Reminder: plantilla fija estilo Meta, en español o inglés, "hoy / mañana / día", hora, servicio, dirección
-  → P31e Send WhatsApp (lo registra en el historial del chat, así la asistente lo ve)
+  → Send WhatsApp (lo registra en el historial del chat, así la asistente lo ve)
   → Log to Seguimientos (cita_id, ronda = inicio de la cita, paso)
 
-Ella responde por WhatsApp → P31b (construido en P31): la asistente lee el recordatorio en el historial
-  "Sí, ahí estaré"       → confirm    → P31g: Citas = confirmada + evento en verde en Google Calendar
-  "¿Podemos moverla?"    → reschedule → P31g: horarios libres reales, se mueve el mismo evento
-  "No puedo ir"          → cancel     → P31g: se borra el evento y el espacio queda libre
+Ella responde por WhatsApp → WhatsApp Inbound (construido en la parte 2): la asistente lee el recordatorio en el historial
+  "Sí, ahí estaré"       → confirm    → Booking: Citas = confirmada + evento en verde en Google Calendar
+  "¿Podemos moverla?"    → reschedule → Booking: horarios libres reales, se mueve el mismo evento
+  "No puedo ir"          → cancel     → Booking: se borra el evento y el espacio queda libre
 ```
 
 | Paso | Cuándo (producción) | Plantilla |
@@ -70,11 +70,11 @@ Costo por recordatorio: **$0 de IA** (plantillas fijas); solo la tarifa del mens
 ## Salir a producción
 
 - Los recordatorios salen fuera de la ventana de 24 h de WhatsApp, así que necesitan plantillas *utility* aprobadas por Meta. Ya están armados como plantilla + variables.
-- Para usar SMS en vez de WhatsApp solo cambia el bloque de envío (P31e).
+- Para usar SMS en vez de WhatsApp solo cambia el bloque de envío (Send WhatsApp).
 
 ## Stack técnico
 
-n8n (self-hosted, Docker) · Twilio WhatsApp (sandbox) · Google Calendar API · Google Sheets API · Claude API (solo en la asistente de P31, para las respuestas) · Cloudflare Tunnel
+n8n (self-hosted, Docker) · Twilio WhatsApp (sandbox) · Google Calendar API · Google Sheets API · Claude API (solo en la asistente de la parte 2, para las respuestas) · Cloudflare Tunnel
 
 | Workflow | Función |
 |---|---|
@@ -82,12 +82,12 @@ n8n (self-hosted, Docker) · Twilio WhatsApp (sandbox) · Google Calendar API ·
 | `../02-whatsapp-ai-agent-booking/p31b-whatsapp-inbound.json` | Actualizado: acción nueva `confirm` para respuestas a un recordatorio |
 | `../02-whatsapp-ai-agent-booking/p31g-booking.json` | Actualizado: op `confirm` (estado + evento verde); reprogramar le quita el verde |
 
-Reutiliza de P31: `P31e Send WhatsApp`, `P31b WhatsApp Inbound`, `P31g Booking`. Todos los IDs y credenciales de los JSON son placeholders (`YOUR_...`).
+Reutiliza de la parte 2: `Send WhatsApp`, `WhatsApp Inbound`, `Booking`. Todos los IDs y credenciales de los JSON son placeholders (`YOUR_...`).
 
 ## Aprendizajes técnicos
 
 - **Sin IA donde una plantilla es mejor.** Los recordatorios son transaccionales (plantillas *utility* de Meta). Texto fijo + variables es gratis, instantáneo, no puede inventar una hora y es justo lo que Meta aprueba. La IA solo se usa donde aporta: entender la respuesta de la clienta.
-- **Una sola puerta para las respuestas de WhatsApp.** Las respuestas a los recordatorios pasan por la misma asistente (P31b) que ya reprograma y cancela, así que "sí", "¿mejor a las 3 p. m.?" o "estoy enferma, cancélala" funcionan solos. El recordatorio queda en el historial, así la asistente sabe qué le están respondiendo.
+- **Una sola puerta para las respuestas de WhatsApp.** Las respuestas a los recordatorios pasan por la misma asistente (WhatsApp Inbound) que ya reprograma y cancela, así que "sí", "¿mejor a las 3 p. m.?" o "estoy enferma, cancélala" funcionan solos. El recordatorio queda en el historial, así la asistente sabe qué le están respondiendo.
 - **Un "sí" no siempre es una confirmación.** El prompt separa el "sí" a un recordatorio (`confirm`) del "sí" a una pregunta de cita nueva (`book`).
 - **Ronda = hora de inicio de la cita.** Guardar el inicio para el que se mandó cada recordatorio hace que una reprogramación arranque una cascada nueva, sin columnas extra ni reinicios.
 - **Solo el último paso, y nunca justo después de un cambio.** Los pasos que no salieron se saltan (nada de ráfagas después de una caída), y también el paso cuya hora pasó antes de que agendara o confirmara.

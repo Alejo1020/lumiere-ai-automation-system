@@ -2,8 +2,8 @@
 
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
-> Part of the **Lumière Aesthetics** portfolio (P30–P36): one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> P30 captures the lead, P31 answers and books on WhatsApp. **P32 brings back the leads who went quiet without booking**: a short, personalized sequence on WhatsApp (or a branded email if WhatsApp failed) that stops by itself the moment she replies, books, opts out or a message bounces.
+> Part of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
+> Part 1 captures the lead, part 2 answers and books on WhatsApp. **Part 3 brings back the leads who went quiet without booking**: a short, personalized sequence on WhatsApp (or a branded email if WhatsApp failed) that stops by itself the moment she replies, books, opts out or a message bounces.
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
@@ -21,21 +21,21 @@ Example numbers for a spa like Lumière (~120 leads/month, average ticket ~$450)
 
 ## Solution
 
-Three n8n workflows. P32 reuses the shared pieces built in P31 (client context, WhatsApp channel, booking) and adds a shared email channel that P34 and P35 will reuse.
+Three n8n workflows. Part 3 reuses the shared pieces built in part 2 (client context, WhatsApp channel, booking) and adds a shared email channel that parts 5 and 6 will reuse.
 
 ```
-P32a Nurture Sequences (every minute)
+Nurture Sequences (every minute)
   Read All Sheets (1 batchGet: Leads, Conversaciones, Citas, Escalamientos, Seguimientos, Negocio)
   → Pick Due Touches: who went quiet, which sequence, round and step, and who must stop (and why)
-  → P31d Client Context (her chat, her treatment, spa data)
+  → Client Context (her chat, her treatment, spa data)
   → Claude Sonnet writes ONE personalized line {{3}} (or subject + body for email)
   → Parse Touch: invalid JSON, too long, a number or link not in the spa data → safe fallback text
-  → WhatsApp → P31e Send WhatsApp (Meta-style template: fixed text + {{1}} name, {{2}} treatment, {{3}} Claude)
-    email    → P32c Send Email (branded HTML, legal footer, unsubscribe link)
+  → WhatsApp → Send WhatsApp (Meta-style template: fixed text + {{1}} name, {{2}} treatment, {{3}} Claude)
+    email    → Send Email (branded HTML, legal footer, unsubscribe link)
   → Log to Seguimientos (one row per touch)
 
-P32b Email Unsubscribe   GET shows a button (scanners open links) · POST sets the lead to opt_out
-She replies on WhatsApp → P31b (built in P31) answers with the full history, including the touches, and books.
+Email Unsubscribe   GET shows a button (scanners open links) · POST sets the lead to opt_out
+She replies on WhatsApp → WhatsApp Inbound (built in part 2) answers with the full history, including the touches, and books.
 ```
 
 **Sequences (4 touches each):** what to expect at the first visit → her doubt or objection → one frequent question with its answer → a last, no-pressure invitation.
@@ -46,7 +46,7 @@ She replies on WhatsApp → P31b (built in P31) answers with the full history, i
 | `wa_sin_agendar` | chatted with the assistant but did not book | D+1, D+3, D+7, D+14 |
 | `email_recuperacion` | WhatsApp could not be delivered, has an email | D+0, D+2, D+5, D+10 |
 
-**It stops by itself when:** she replies (P31 takes over), books, is escalated to a person, opts out (WhatsApp or email), or a touch fails (Twilio status callback). If she replies and goes quiet again, a second round starts (max 2 rounds on WhatsApp, 1 on email). Production sends only 9 a.m.–7 p.m. spa time, never on Sunday, max 20 touches per run. A `DEMO_MODE` switch turns days into minutes for live demos.
+**It stops by itself when:** she replies (part 2 takes over), books, is escalated to a person, opts out (WhatsApp or email), or a touch fails (Twilio status callback). If she replies and goes quiet again, a second round starts (max 2 rounds on WhatsApp, 1 on email). Production sends only 9 a.m.–7 p.m. spa time, never on Sunday, max 20 touches per run. A `DEMO_MODE` switch turns days into minutes for live demos.
 
 **No sequence columns in the database.** The state of each sequence is *derived* from two sheets: the last real message in `Conversaciones` is the anchor, and the touches after it in `Seguimientos` are the current round. Nothing to keep in sync, nothing to reset.
 
@@ -59,7 +59,7 @@ Tested end to end in real conditions (Twilio WhatsApp + Gmail + Google Calendar)
 | Lead never replied | 4 personalized touches, 5 min apart in demo mode, each with a different angle |
 | She replied to a touch | The assistant answered with the touches in context; nurturing stopped |
 | She went quiet again | Round 2 started on its own with a "picking up our chat" template |
-| She booked | Appointment in Google Calendar; P32 never wrote to her again |
+| She booked | Appointment in Google Calendar; part 3 never wrote to her again |
 | Email lead unsubscribed | One click + confirm → `opt_out`; the next email was never sent |
 | Touch not delivered (error 63015) | Sequence stopped on the next run |
 | Claude output | 0 fallbacks in the tests; prices and facts always taken from the spa's Sheet |
@@ -76,7 +76,7 @@ Cost: ~2,000 input tokens per touch, most of it cached → **under $0.01 per tou
 ## Going to Production
 
 - Messages outside WhatsApp's 24-hour window need Meta-approved templates. The workflow already builds each touch as template + variables, so going live means registering the templates and sending `ContentSid` + `ContentVariables`.
-- For SMS instead of WhatsApp, only the sending block changes (P31e).
+- For SMS instead of WhatsApp, only the sending block changes (Send WhatsApp).
 
 ## Tech Stack
 
@@ -86,9 +86,9 @@ n8n (self-hosted, Docker) · Claude API (Sonnet, prompt caching, JSON output) ·
 |---|---|
 | `p32a-nurture-sequences.json` | Scheduler: picks due touches, Claude writes, sends, logs |
 | `p32b-email-unsubscribe.json` | Unsubscribe page (GET button / POST opt-out) |
-| `p32c-send-email.json` | Shared: branded HTML email + legal footer (reused by P34/P35) |
+| `p32c-send-email.json` | Shared: branded HTML email + legal footer (reused by parts 5 and 6) |
 
-Reuses from P31: `P31d Client Context`, `P31e Send WhatsApp`, `P31b WhatsApp Inbound` (replies). All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
+Reuses from part 2: `Client Context`, `Send WhatsApp`, `WhatsApp Inbound` (replies). All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
 
 ## Key Technical Learnings
 
@@ -98,4 +98,4 @@ Reuses from P31: `P31d Client Context`, `P31e Send WhatsApp`, `P31b WhatsApp Inb
 - **Previous touches go into the prompt.** Without them Claude repeated the same angle (a v1 lesson). Now each touch sees the earlier ones and the recent chat; a second-round touch picks up where the conversation stopped and never proposes times (availability may have changed).
 - **Unsubscribe links must never act on GET.** Email security scanners open links automatically; the GET only shows a button and the POST does the opt-out.
 - **IF v2 + missing field.** `boolean → is not true` on a field that does not exist sent the item to the *false* branch. Fix: coerce in the expression (`{{ $json.lead_id ? true : false }}`) and test `is true`.
-- **Every new business setting is visible to the agent.** P31's agent turns any extra row of the `Negocio` sheet into a fact it can say; technical keys (like the WhatsApp number for email buttons) must be added to its internal list.
+- **Every new business setting is visible to the agent.** Part 2's agent turns any extra row of the `Negocio` sheet into a fact it can say; technical keys (like the WhatsApp number for email buttons) must be added to its internal list.

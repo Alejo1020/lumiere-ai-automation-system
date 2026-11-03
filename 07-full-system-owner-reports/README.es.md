@@ -2,8 +2,8 @@
 
 [🇬🇧 English](README.md) | 🇪🇸 Español
 
-> Insignia del portafolio **Lumière Aesthetics** (P30–P36): un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
-> P30 captura el lead, P31 atiende y agenda por WhatsApp, P32 recupera a los leads que se quedan callados, P33 se asegura de que las clientas lleguen, P34 pide la calificación y la reseña, P35 hace volver a las clientas. **P36 une los seis en un solo sistema y demuestra su valor en plata cada semana y cada mes**, y suma una "oficina de IA" en pixel art para mostrarlo funcionando en vivo en una llamada de ventas.
+> Insignia del portafolio **Lumière Aesthetics**: un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
+> La parte 1 captura el lead, la parte 2 atiende y agenda por WhatsApp, la parte 3 recupera a los leads que se quedan callados, la parte 4 se asegura de que las clientas lleguen, la parte 5 pide la calificación y la reseña, la parte 6 hace volver a las clientas. **La parte 7 une los seis en un solo sistema y demuestra su valor en plata cada semana y cada mes**, y suma una "oficina de IA" en pixel art para mostrarlo funcionando en vivo en una llamada de ventas.
 >
 > 💬 **WhatsApp o SMS:** la demo corre por WhatsApp, pero todos los mensajes salen por un solo bloque de envío compartido, así que el mismo sistema funciona por SMS (Twilio) sin cambiar la lógica.
 
@@ -21,41 +21,41 @@ La dueña de un med spa que compra automatización termina pagando varios retain
 
 ## Solución
 
-Cinco workflows nuevos de n8n encima de P30–P35, más cambios pequeños en los que ya existían. Cada flujo emite sus hitos con un solo formato; los reportes leen el mismo Google Sheet que escriben los agentes; la dueña edita los supuestos.
+Cinco workflows nuevos de n8n encima de las partes 1 a 6, más cambios pequeños en los que ya existían. Cada flujo emite sus hitos con un solo formato; los reportes leen el mismo Google Sheet que escriben los agentes; la dueña edita los supuestos.
 
 ```
-Cada flujo (P30, P31b, P31g, P32a, P33a, P34a, P34b, P35a, Error Alert)
-  └─ hito → P36a Office Event → hoja Eventos  (lead llega, cita, toque enviado, recordatorio confirmado,
-                                                reseña, clienta que vuelve, escalamiento, error)
+Cada flujo (Lead Capture, WhatsApp Inbound, Booking, Nurture Sequences, Appointment Reminders, Post-Service, Rating, Retention, Error Alert)
+  └─ hito → Office Event → hoja Eventos  (lead llega, cita, toque enviado, recordatorio confirmado,
+                                          reseña, clienta que vuelve, escalamiento, error)
 
 Dueña, en el momento (WhatsApp, solo cuando debe actuar)
-  escalamiento (P31b) · nota baja (P34b) · falla del sistema (Error Alert: sin tecnicismos, máx. 1 por flujo cada 30 min)
+  escalamiento (WhatsApp Inbound) · nota baja (Rating) · falla del sistema (Error Alert: sin tecnicismos, máx. 1 por flujo cada 30 min)
 
 Dueña, cada lunes 8 a. m. (WhatsApp, 30 segundos)       Dueña, día 1 de cada mes (correo con la marca)
-  P36b Weekly Summary                                    P36c Monthly ROI
-    → P36d Metrics (un solo juego de números)              → P36d Metrics (mes vs. mes calendario anterior)
+  Weekly Summary                                         Monthly ROI
+    → Metrics (un solo juego de números)                   → Metrics (mes vs. mes calendario anterior)
     → plantilla fija, sin líneas en cero                   → Sonnet escribe una nota de 3 frases; todo número que
-    → P31e WhatsApp                                          escriba debe existir en los datos, si no, nota fija
+    → Send WhatsApp                                          escriba debe existir en los datos, si no, nota fija
                                                            → 6 tarjetas, mes contra mes, "cómo lo calculamos"
-                                                           → P32c email (modo interno)
+                                                           → Send Email (modo interno)
 
 Demo en vivo: oficina de IA (Cloudflare Pages)
   simulación: repite un mes de demostración en ~4 minutos, sin n8n, sin tokens, sin mensajes
-  en vivo: consulta P36e Office Feed (webhook de solo lectura, solo nombres de pila, números en caché 5 min)
+  en vivo: consulta Office Feed (webhook de solo lectura, solo nombres de pila, números en caché 5 min)
 ```
 
-**Cómo se calcula el valor (`P36d`, la dueña lo ve en el correo):**
+**Cómo se calcula el valor (`Metrics`, la dueña lo ve en el correo):**
 
 | Concepto | Fórmula | Fuente |
 |---|---|---|
 | Horas ahorradas | tareas que hizo el sistema × minutos que tardaría una persona × $/hora | Hojas + hoja `ROI` |
 | No-shows evitados | visitas con recordatorio × tasa de inasistencia sin sistema (20 %) − inasistencias reales | `Citas`, `Seguimientos`, `ROI` |
-| Citas recuperadas | citas agendadas después de un seguimiento (P32) o un mensaje de retoque (P35), al precio "desde" del servicio | `Citas`, `Seguimientos`, `Servicios` |
+| Citas recuperadas | citas agendadas después de un seguimiento (parte 3) o un mensaje de retoque (parte 6), al precio "desde" del servicio | `Citas`, `Seguimientos`, `Servicios` |
 | ROI | (horas + no-shows evitados + recuperadas) ÷ retainer mensual | todo lo anterior |
 
 Todos los supuestos viven en una hoja `ROI` que la dueña puede editar ($22/h de recepción, minutos por tarea, 20 % de no-show base, $175 por consulta, retainer). Los agentes nunca la leen.
 
-**La oficina de IA:** seis salas con un agente de IA cada una (Recepción P30, Atención P31, Seguimiento P32, Agenda P33, Post-servicio P34, Fidelización P35), la oficina de la dueña con los números en vivo, una puerta de escalamiento con campana y un registro de eventos. Solo se animan los hitos: una clienta entra a Recepción, una tarjeta de cita vuela de Atención a Agenda, una estrella en Post-servicio, un corazón en Fidelización, suena la campana con un escalamiento. **Fuera del horario la oficina se oscurece, pero las pantallas siguen encendidas: "fuera de horario, la IA sigue atendiendo".**
+**La oficina de IA:** seis salas con un agente de IA cada una (Recepción, Atención, Seguimiento, Agenda, Post-servicio, Fidelización), la oficina de la dueña con los números en vivo, una puerta de escalamiento con campana y un registro de eventos. Solo se animan los hitos: una clienta entra a Recepción, una tarjeta de cita vuela de Atención a Agenda, una estrella en Post-servicio, un corazón en Fidelización, suena la campana con un escalamiento. **Fuera del horario la oficina se oscurece, pero las pantallas siguen encendidas: "fuera de horario, la IA sigue atendiendo".**
 
 ## Resultado de negocio
 
@@ -85,7 +85,7 @@ Costo de operación: la nota mensual es una llamada a Sonnet (< $0,01); todo lo 
 
 ## Stack técnico
 
-n8n (self-hosted, Docker) · Claude API (Sonnet: nota mensual; la asistente de P31) · Twilio WhatsApp (sandbox) · Gmail · Google Sheets API · Google Calendar · Cloudflare Pages (oficina) · Cloudflare Tunnel · HTML/CSS/JS + Canvas sin frameworks
+n8n (self-hosted, Docker) · Claude API (Sonnet: nota mensual; la asistente de la parte 2) · Twilio WhatsApp (sandbox) · Gmail · Google Sheets API · Google Calendar · Cloudflare Pages (oficina) · Cloudflare Tunnel · HTML/CSS/JS + Canvas sin frameworks
 
 | Archivo | Rol |
 |---|---|
