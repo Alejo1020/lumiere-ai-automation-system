@@ -3,7 +3,7 @@
 [🇬🇧 English](README.md) | 🇪🇸 Español
 
 > Parte del portafolio **Lumière Aesthetics**: un med spa ficticio en Old Town Scottsdale, Arizona, construido como si fuera un cliente que paga.
-> La parte 1 captura el lead, la parte 2 atiende y agenda por WhatsApp, la parte 3 recupera a los leads que se quedan callados, la parte 4 asegura que las clientas lleguen. **La parte 5 se encarga de lo que pasa después de la cita**: un agradecimiento y una nota del 1 al 5 por WhatsApp. A las clientas contentas les llega el link de reseña en Google; las molestas llegan a la dueña en privado antes de que el problema se vuelva una reseña pública. A quien no llegó, un amable "te extrañamos, ¿reagendamos?".
+> La parte 1 captura el lead, la parte 2 atiende y agenda por WhatsApp, la parte 3 recupera a los leads que se quedan callados, la parte 4 asegura que las clientas lleguen. **La parte 5 se encarga de lo que pasa después de la cita**: un agradecimiento y una nota del 1 al 5 por WhatsApp. A todas les llega el link de reseña en Google; si la nota es baja, además le llega una alerta a la dueña al instante, cuando todavía hay tiempo de llamar. A quien no llegó, un amable "te extrañamos, ¿reagendamos?".
 >
 > 💬 **WhatsApp o SMS:** la demo corre por WhatsApp, pero todos los mensajes salen por un solo bloque de envío compartido, así que el mismo sistema funciona por SMS (Twilio) sin cambiar la lógica.
 
@@ -36,8 +36,8 @@ Ella responde por WhatsApp → WhatsApp Inbound (de la parte 2) lee la nota (Cla
   "5"                              → rate → Rating
 Rating
   → fila en Calificaciones
-  → 4-5: respuesta fija con el link de reseña en Google
-  → 1-3: disculpa + "¿qué pasó?", caso en Escalamientos (queja), alerta por WhatsApp a la dueña;
+  → 4-5: agradecimiento + link de reseña en Google
+  → 1-3: disculpa + "¿qué pasó?" + el mismo link de reseña, caso en Escalamientos (queja), alerta por WhatsApp a la dueña;
          la asistente se calla y le reenvía al equipo sus siguientes mensajes hasta que cierren el caso
 ```
 
@@ -47,7 +47,7 @@ Rating
 | `recordatorio_nota` | 24 h después, solo si no dijo nada | Un solo recordatorio de la nota |
 | `te_extranamos` | 2 h después de una cita marcada `no_asistio` | "Te extrañamos, ¿te busco otro horario?" (la asistente reagenda) |
 
-**Reglas para que sea respetuoso:** máximo un recordatorio; nada si ya calificó, ya reagendó, se dio de baja o tiene un caso abierto con el equipo; citas de hace más de 3 días se ignoran; en producción solo de 9 a. m. a 8 p. m. hora del spa; si el WhatsApp falla (status callback de Twilio) el mismo mensaje sale una vez por email con la plantilla de Lumière. Cualquiera puede dejar reseña: el sistema solo decide **cuándo** pedirla; nada se paga ni se filtra. Un interruptor `DEMO_MODE` convierte horas en minutos para demos en vivo.
+**Reglas para que sea respetuoso:** máximo un recordatorio; nada si ya calificó, ya reagendó, se dio de baja o tiene un caso abierto con el equipo; citas de hace más de 3 días se ignoran; en producción solo de 9 a. m. a 8 p. m. hora del spa; si el WhatsApp falla (status callback de Twilio) el mismo mensaje sale una vez por email con la plantilla de Lumière. Todas reciben el mismo link de reseña, sea cual sea la nota: Google no permite pedirla solo a las contentas. Nada se paga ni se filtra. Un interruptor `DEMO_MODE` convierte horas en minutos para demos en vivo.
 
 ## Resultado de negocio
 
@@ -59,7 +59,7 @@ Probado en vivo con Twilio WhatsApp (modo demo):
 | 5 min de silencio | Un recordatorio de la nota y nada más |
 | Respondió "Me fue súper bien, me encantó" | La asistente pidió el número (nunca lo adivina) |
 | Respondió "5" | Link de reseña en Google en ~7 s; nota guardada con su comentario |
-| Respondió "2, me hicieron esperar mucho" | Disculpa sin link + alerta "⭐ LOW RATING 2/5" a la dueña por WhatsApp + caso de queja abierto, en el mismo segundo |
+| Respondió "2, me hicieron esperar mucho" | Disculpa con el link de reseña + alerta "⭐ LOW RATING 2/5" a la dueña por WhatsApp + caso de queja abierto, en el mismo segundo |
 | Volvió a escribir con el caso abierto | La asistente no respondió; el mensaje se reenvió al equipo |
 | WhatsApp a un número inválido (63015) | El mismo mensaje salió por email al minuto siguiente, sin duplicados (caminos de agradecimiento y no-show) |
 | Pruebas de lógica | 25/25 casos simulados (silencio, respondió, ya calificó, baja, caso abierto, reagendó, entrega fallida, fuera de horario…) |
@@ -68,7 +68,7 @@ Costo por mensaje: **$0 de IA** en las plantillas; leer la respuesta es una llam
 
 ## Valor para el negocio
 
-> "¿Cuántas clientas contentas se fueron el mes pasado sin dejar reseña, y cuántas molestas la dejaron antes de que pudieras arreglarlo? Después de cada cita, esto le agradece a la clienta por WhatsApp y le pide una nota rápida del 1 al 5. Las contentas reciben tu link de reseña en Google en ese momento, cuando están felices. Si alguien pone un 2, te llega una alerta por WhatsApp al instante y hablas con ella en privado antes de que se vuelva una reseña pública. Y a quien faltó a su cita le llega un amable '¿reagendamos?'. Pasar de 2 a 11 reseñas al mes y recuperar dos no-shows lo paga varias veces."
+> "¿Cuántas clientas contentas se fueron el mes pasado sin dejar reseña, y cuántas molestas la dejaron antes de que pudieras arreglarlo? Después de cada cita, esto le agradece a la clienta por WhatsApp y le pide una nota rápida del 1 al 5. Todas reciben tu link de reseña en Google en ese momento. Si alguien pone un 2, además te llega una alerta por WhatsApp al instante para que la llames el mismo día. Y a quien faltó a su cita le llega un amable '¿reagendamos?'. Pasar de 2 a 11 reseñas al mes y recuperar dos no-shows lo paga varias veces."
 
 - **Para quién es:** med spas, clínicas estéticas y dentales, salones, cualquier negocio de citas que viva de sus reseñas en Google.
 - Funciona solo con cualquier agenda que pueda marcar "asistió", o dentro del sistema completo (parte 7), donde las reseñas y las quejas atajadas alimentan el informe mensual de ROI de la dueña.
@@ -86,7 +86,7 @@ n8n (self-hosted, Docker) · Claude API (Sonnet, solo para leer la respuesta) ·
 | Workflow | Función |
 |---|---|
 | `p34a-post-service.json` | Programador: elige a quién le toca qué mensaje, llena la plantilla, envía (WhatsApp o email de respaldo) y registra |
-| `p34b-rating.json` | Pieza compartida: guarda la nota; 4-5 → link de reseña, 1-3 → disculpa + caso + alerta a la dueña |
+| `p34b-rating.json` | Pieza compartida: guarda la nota; link de reseña para todas; 1-3 además → disculpa + caso + alerta a la dueña |
 | `../02-whatsapp-ai-agent-booking/p31b-whatsapp-inbound.json` | Actualizado: acción nueva `rate`, "cita por calificar" en el estado en vivo |
 | `../02-whatsapp-ai-agent-booking/p31d-client-context.json` | Actualizado: también devuelve la cita por calificar y sus notas anteriores |
 

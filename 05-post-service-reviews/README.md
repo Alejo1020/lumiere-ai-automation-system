@@ -3,7 +3,7 @@
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
 > Part of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back quiet leads, part 4 makes sure booked clients show up. **Part 5 handles what happens after the visit**: a thank-you and a 1–5 rating on WhatsApp. Happy clients get the Google review link; unhappy ones reach the owner in private before the problem becomes a public review. Clients who didn't show up get a friendly "we missed you, want to rebook?".
+> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back quiet leads, part 4 makes sure booked clients show up. **Part 5 handles what happens after the visit**: a thank-you and a 1–5 rating on WhatsApp. Every client gets the Google review link; when the score is low, the owner also gets an alert right away, while there is still time to call. Clients who didn't show up get a friendly "we missed you, want to rebook?".
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
@@ -36,8 +36,8 @@ She replies on WhatsApp → WhatsApp Inbound (built in part 2) reads the score (
   "5"                             → rate → Rating
 Rating
   → Calificaciones row
-  → 4–5: fixed reply with the Google review link
-  → 1–3: apology + "what happened?", case in Escalamientos (complaint), WhatsApp alert to the owner;
+  → 4–5: thank-you + Google review link
+  → 1–3: apology + "what happened?" + the same Google review link, case in Escalamientos (complaint), WhatsApp alert to the owner;
          the assistant goes quiet and forwards her next messages to the team until the case is closed
 ```
 
@@ -47,7 +47,7 @@ Rating
 | `recordatorio_nota` | 24 h later, only if she said nothing | One short nudge for the rating |
 | `te_extranamos` | 2 h after an appointment marked `no_asistio` | "We missed you, want me to find another time?" (the assistant rebooks) |
 
-**Rules that keep it respectful:** one reminder at most; nothing if she already rated, already rebooked, opted out or has an open case with the team; appointments older than 3 days are ignored; production sends only 9 a.m.–8 p.m. spa time; if the WhatsApp fails (Twilio status callback) the same message goes once by email with the Lumière template. Everyone may leave a review — the system only decides **when** to ask; nothing is paid or gated. A `DEMO_MODE` switch turns hours into minutes for live demos.
+**Rules that keep it respectful:** one reminder at most; nothing if she already rated, already rebooked, opted out or has an open case with the team; appointments older than 3 days are ignored; production sends only 9 a.m.–8 p.m. spa time; if the WhatsApp fails (Twilio status callback) the same message goes once by email with the Lumière template. Every client gets the same Google review link, whatever the score: Google does not allow asking only the happy ones. Nothing is paid or gated. A `DEMO_MODE` switch turns hours into minutes for live demos.
 
 ## Business Result
 
@@ -59,7 +59,7 @@ Tested live with Twilio WhatsApp (demo mode):
 | 5 min of silence | One rating nudge, then nothing more |
 | She replied "Me fue súper bien, me encantó" | The assistant asked for the number (never guesses it) |
 | She replied "5" | Google review link in ~7 s; rating saved with her comment |
-| She replied "2, me hicieron esperar mucho" | Apology without link + owner alert "⭐ LOW RATING 2/5" on WhatsApp + complaint case opened, in the same second |
+| She replied "2, me hicieron esperar mucho" | Apology with the Google review link + owner alert "⭐ LOW RATING 2/5" on WhatsApp + complaint case opened, in the same second |
 | She wrote again with the case open | The assistant stayed quiet; the message was forwarded to the team |
 | WhatsApp to an invalid number (63015) | Same message went by email next minute, no duplicates (thank-you and no-show paths) |
 | Logic tests | 25/25 simulated cases (silence, replied, already rated, opt-out, open case, rebooked, failed delivery, quiet hours…) |
@@ -68,7 +68,7 @@ Cost per message: **$0 in AI** for the outgoing templates; reading her reply is 
 
 ## Business Value
 
-> "How many happy clients left last month without writing a review — and how many unhappy ones wrote one before you could fix it? After every visit this thanks the client on WhatsApp and asks for a quick 1 to 5. The happy ones get your Google review link right then, while they're glowing. If someone gives a 2, you get a WhatsApp alert instantly and talk to her in private before it becomes a public review. And anyone who missed her appointment gets a friendly 'want to rebook?'. Going from 2 to 11 reviews a month and recovering two no-shows pays for it many times over."
+> "How many happy clients left last month without writing a review — and how many unhappy ones wrote one before you could fix it? After every visit this thanks the client on WhatsApp and asks for a quick 1 to 5. Everyone gets your Google review link right then. If someone gives a 2, you also get a WhatsApp alert instantly, so you can call her the same day. And anyone who missed her appointment gets a friendly 'want to rebook?'. Going from 2 to 11 reviews a month and recovering two no-shows pays for it many times over."
 
 - **Who it's for:** med spas, aesthetic and dental clinics, salons, any appointment-based business that lives on Google reviews.
 - Works alone with any booking system that can mark "attended", or as part of the full system (part 7), where reviews and saved complaints feed the owner's monthly ROI report.
@@ -86,7 +86,7 @@ n8n (self-hosted, Docker) · Claude API (Sonnet, only to read the reply) · Twil
 | Workflow | Role |
 |---|---|
 | `p34a-post-service.json` | Scheduler: picks who needs which message, fills the template, sends (WhatsApp or email fallback), logs |
-| `p34b-rating.json` | Shared piece: saves the rating; 4–5 → review link, 1–3 → apology + case + owner alert |
+| `p34b-rating.json` | Shared piece: saves the rating; review link for every score; 1–3 also → apology + case + owner alert |
 | `../02-whatsapp-ai-agent-booking/p31b-whatsapp-inbound.json` | Updated: new `rate` action, "visit waiting for a rating" in the live state |
 | `../02-whatsapp-ai-agent-booking/p31d-client-context.json` | Updated: also returns the visit waiting for a rating and her past ratings |
 

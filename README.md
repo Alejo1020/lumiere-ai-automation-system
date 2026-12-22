@@ -30,7 +30,7 @@ A med spa pays for every lead, then loses money in the same places:
 3. **She books in the same chat.** The agent checks Google Calendar and books, reschedules or cancels. If she goes quiet, a follow-up sequence brings her back.
 4. **Reminders before the visit** (48h, 24h, 2h): confirm, reschedule or cancel in one reply.
 5. **The spa team treats her.** The only fully human step.
-6. **Thank-you + rating.** A high rating gets the Google review link; a low one alerts the owner first.
+6. **Thank-you + rating.** Every client gets the Google review link; a low rating also alerts the owner right away.
 7. **She stays on the contact list.** Touch-up reminders (Botox every 3-4 months), offers and reactivation if she stops coming.
 
 ## The 7 parts

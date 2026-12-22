@@ -30,7 +30,7 @@ Un med spa paga por cada lead y después pierde plata en los mismos lugares:
 3. **Agenda en el mismo chat.** El agente consulta Google Calendar y agenda, reprograma o cancela. Si se queda callada, una secuencia de seguimiento la trae de vuelta.
 4. **Recordatorios antes de la cita** (48 h, 24 h, 2 h): confirma, reprograma o cancela en un mensaje.
 5. **La atiende el equipo del spa.** El único paso 100 % humano.
-6. **Agradecimiento + calificación.** Una nota alta recibe el link de reseña en Google; una baja le avisa primero a la dueña.
+6. **Agradecimiento + calificación.** Todas reciben el link de reseña en Google; una nota baja además le avisa a la dueña al instante.
 7. **Queda en la lista de contacto.** Recordatorios de retoque (botox cada 3-4 meses), ofertas y reactivación si deja de venir.
 
 ## Las 7 partes
