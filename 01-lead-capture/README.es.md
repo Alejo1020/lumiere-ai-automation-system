@@ -8,7 +8,7 @@
 
 **En vivo:** https://lumiere-aesthetics.pages.dev
 
-![Landing en escritorio](../docs/screenshots/landing-desktop.png)
+![Landing en escritorio](../docs/screenshots/landing-desktop.jpg)
 
 ---
 
@@ -23,7 +23,7 @@
 Una landing premium, bilingüe (EN/ES) y pensada primero para el celular, en Cloudflare Pages, y un workflow de n8n que valida cada lead y lo guarda en un solo lugar.
 
 ```
-Formulario de la landing (2 pasos: servicio → nombre + WhatsApp)
+Formulario de la landing (nombre, WhatsApp, correo, tratamiento, ¿primera visita?, consentimiento)
   └─ POST → Lead Webhook (CORS: solo el dominio de la landing)
        → Validate Lead (campos obligatorios, teléfono → E.164, texto y canal del consentimiento)
        → ¿Es válido?
@@ -39,8 +39,11 @@ Error Workflow (monitor compartido) → correo + WhatsApp en palabras simples a 
 
 - **Una fila por número de teléfono.** Si el lead vuelve, se actualiza su fila en vez de crear otra.
 - **Consentimiento guardado con cada lead**: el texto exacto que aceptó, en su idioma, el canal y la fecha.
-- **Campo honeypot** contra bots; el formulario solo pide nombre, WhatsApp y servicio (correo y comentario son opcionales).
-- La landing es estática (HTML/CSS/JS, sin framework). Toda la configuración está en un archivo, `landing/js/config.js`; con `WEBHOOK_URL: "PENDING"` el formulario simula el envío.
+- **Campo honeypot** contra bots; el comentario es el único campo opcional.
+- La landing es una app de React que compila a archivos estáticos. Toda la configuración está en un archivo, `landing/public/js/config.js`; con `WEBHOOK_URL: "PENDING"` (así viene aquí) el formulario simula el envío.
+- **En el celular, agendar siempre está a un toque:** una barra fija abajo deja a la vista el botón para agendar y WhatsApp.
+
+Para abrirla: `cd landing && npm install && npm run dev`. Para publicarla: `npm run build` y subir `dist/` a Cloudflare Pages.
 
 ## Resultado de negocio
 
@@ -52,7 +55,6 @@ Probado en producción:
 | La misma persona vuelve a enviar | Misma fila, `envíos = 2`, historial actualizado, aviso al equipo |
 | Datos inválidos | 400 con la lista de errores, no se guarda nada |
 | 5 leads en el mismo segundo | 5 filas, ninguna perdida |
-| Optimización para celular | La página pasó de 16,9 a 7,4 pantallas; el formulario pasó de la pantalla 13,6 a la 1,6 |
 
 ## Valor para el negocio
 
@@ -63,13 +65,13 @@ Probado en producción:
 
 ## Stack técnico
 
-HTML/CSS/JS · Cloudflare Pages · n8n (self-hosted, Docker) · Google Sheets API · Twilio WhatsApp (avisos al equipo)
+React · TypeScript · Vite · Tailwind CSS · Framer Motion · Cloudflare Pages · n8n (self-hosted, Docker) · Google Sheets API · Twilio WhatsApp (avisos al equipo)
 
 | Archivo | Rol |
 |---|---|
 | `p30-lead-capture.json` | Webhook, validación, lógica de lead que vuelve, escritura en Sheets |
 | `p30-error-alert.json` | Monitor de errores compartido por todos los workflows del sistema |
-| `landing/` | La landing publicada (salida del build) |
+| `landing/` | Código fuente de la landing publicada |
 
 Todos los IDs, números y credenciales de los JSON son placeholders (`YOUR_...`).
 
@@ -77,5 +79,5 @@ Todos los IDs, números y credenciales de los JSON son placeholders (`YOUR_...`)
 
 - **El nodo `append` de Google Sheets de n8n no es seguro con ejecuciones simultáneas.** Calcula él mismo la siguiente fila, así que dos leads en el mismo segundo escriben en la misma fila (se perdieron 2 de 3 en la prueba). Solución: HTTP Request con la credencial de Google a `values:append` con `INSERT_ROWS`, que es atómico (5 de 5).
 - **CORS en el webhook.** El navegador manda un preflight por el `Content-Type: application/json`; el webhook debe permitir el origen de la landing o el POST se bloquea.
-- **Versionar al publicar.** Si un visitante recibe HTML nuevo con JS viejo después de renombrar un campo, el formulario se cae. El build versiona cada script y hoja de estilos (`?v=fecha`) y el JS acepta el nombre viejo durante el cambio.
+- **Versionar al publicar.** Si un visitante recibe HTML nuevo con JS viejo después de renombrar un campo, el formulario se cae. El build pone un código único en el nombre de cada script y hoja de estilos, y `config.js` se sirve con `no-cache`.
 - **Responder primero, trabajar después.** El webhook responde 200 apenas valida, así que el visitante nunca espera a Google Sheets.

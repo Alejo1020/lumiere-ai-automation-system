@@ -1,0 +1,19 @@
+# Cloudflare Pages: cabeceras HTTP
+# X-Robots-Tag: noindex -> negocio ficticio (caso de portafolio). Quítalo con un cliente real.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Robots-Tag: noindex
+
+# /assets/* (JS y CSS con hash) se deja con la caché por defecto de Pages (revalida con ETag).
+# Nada de "immutable": si alguien pide un archivo justo durante un deploy, Pages le devuelve
+# el index.html y el navegador lo guardaría un año en lugar del CSS.
+
+/media/*
+  Cache-Control: public, max-age=2592000
+
+/js/config.js
+  Cache-Control: no-cache
