@@ -220,7 +220,7 @@
         "width": 1960,
         "height": 220,
         "color": 5,
-        "content": "## P36e - Office Feed / Feed de la oficina\n**EN:** Read-only GET webhook for the pixel-art office in live mode (Alejo's sales demo): the latest milestones from the Eventos sheet and the owner-room numbers (last 30 days, from P36d, cached 5 min). First names only, no technical details. ?since=<evento_id> returns only newer events. CORS: the office page and localhost.\n\n**ES:** Webhook GET de solo lectura para la oficina pixel art en modo en vivo (demo de ventas de Alejo): los últimos hitos de la hoja Eventos y los números de la oficina de la dueña (últimos 30 días, de P36d, en caché 5 min). Solo nombres de pila, sin detalles técnicos. ?since=<evento_id> devuelve solo los eventos nuevos. CORS: la página de la oficina y localhost."
+        "content": "## P36e - Office Feed / Feed de la oficina\n**EN:** Read-only GET webhook for the AI office page in live mode: the latest milestones from the Eventos sheet and the owner-room numbers (last 30 days, from P36d, cached 5 min). First names only, no technical details. ?since=<evento_id> returns only newer events. CORS: the office page and localhost.\n\n**ES:** Webhook GET de solo lectura para la página de la oficina de IA en modo en vivo: los últimos hitos de la hoja Eventos y los números de la oficina de la dueña (últimos 30 días, de P36d, en caché 5 min). Solo nombres de pila, sin detalles técnicos. ?since=<evento_id> devuelve solo los eventos nuevos. CORS: la página de la oficina y localhost."
       }
     },
     {

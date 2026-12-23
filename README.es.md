@@ -5,10 +5,11 @@
 Un sistema de automatización completo y funcionando para un med spa, desde el primer mensaje hasta que la clienta vuelve tres meses después. **Lumière Aesthetics es un negocio de demostración** (un med spa ficticio en Old Town Scottsdale, Arizona), pero cada parte se construyó y se probó de punta a punta como si fuera un cliente que paga: mensajes de WhatsApp reales, citas reales en Google Calendar, reportes reales.
 
 **Demos en vivo**
-- **Oficina de IA** (todo el sistema funcionando, con un mes de demostración simulado): https://lumiere-office.pages.dev
+- **Oficina de IA** (todo el sistema funcionando, con un mes de demostración simulado): https://lumiere-office.pages.dev/?lang=es
+- **Sigue a una clienta** (el camino completo, paso a paso, con un chat de ejemplo): https://lumiere-office.pages.dev/?story=camila&lang=es
 - **Landing page**: https://lumiere-aesthetics.pages.dev
 
-![Oficina de IA: cada agente del sistema y sus eventos en vivo](docs/screenshots/ai-office.png)
+![Oficina de IA: cada agente del sistema y sus eventos en vivo](07-full-system-owner-reports/screenshots/office-day.jpg)
 
 ---
 
@@ -97,5 +98,3 @@ Cada parte tiene un `README.md` (inglés) y un `README.es.md` (español) con el 
 ## Sobre mí
 
 Construido por **Alejandro Arroyave**, AI Automation Engineer. Construyo agentes de IA y automatizaciones con n8n, Claude, Twilio y Google Workspace para empresas que quieren quitarle el trabajo repetitivo a su equipo.
-
-- Upwork: https://www.upwork.com/freelancers/~013fd3979d1da5ff68

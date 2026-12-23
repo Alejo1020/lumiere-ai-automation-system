@@ -3,11 +3,13 @@
 🇬🇧 English | [🇪🇸 Español](README.es.md)
 
 > Flagship of the **Lumière Aesthetics** portfolio: one fictional med spa in Old Town Scottsdale, Arizona, built as if it were a paying client.
-> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back quiet leads, part 4 makes sure booked clients show up, part 5 asks for the rating and the review, part 6 brings past clients back. **Part 7 turns the six into one system and proves its value in money every week and every month** — and adds a pixel-art "AI office" to show the whole thing working live in a sales call.
+> Part 1 captures the lead, part 2 answers and books on WhatsApp, part 3 brings back quiet leads, part 4 makes sure booked clients show up, part 5 asks for the rating and the review, part 6 brings past clients back. **Part 7 turns the six into one system and proves its value in money every week and every month**, and adds an "AI office" where you can watch the whole thing work.
 >
 > 💬 **WhatsApp or SMS:** the demo runs on WhatsApp, but every message goes out through one shared sending block, so the same system works over SMS (Twilio) without changing the logic.
 
-**Live demo:** https://lumiere-office.pages.dev (simulation of a full demo month) · `?mode=live` shows the real system's events.
+**Live demo:** https://lumiere-office.pages.dev/?lang=en (simulated demo month). Add `&mode=live` to see the real system's events.
+
+![The AI office during the day, with the estimated value for the month](screenshots/office-day.jpg)
 
 ---
 
@@ -40,7 +42,8 @@ Owner, every Monday 8 AM (WhatsApp, 30 seconds)          Owner, day 1 of each mo
                                                              → Send Email (internal mode)
 
 Live demo: AI office (Cloudflare Pages)
-  simulation: replays a demo month in ~4 minutes, no n8n, no tokens, no messages
+  simulation: replays a demo month (one day = 40 s, up to 6x faster), no n8n, no tokens, no messages
+  stories: three fictional clients, step by step, with an example chat
   live: polls Office Feed (read-only webhook, first names only, numbers cached 5 min)
 ```
 
@@ -55,7 +58,39 @@ Live demo: AI office (Cloudflare Pages)
 
 All assumptions live in a `ROI` sheet the owner can edit ($22/h front desk, minutes per task, 20 % base no-show rate, $175 per consultation, retainer). The agents never read it.
 
-**The AI office:** six rooms, one AI agent each (Reception, Client Care, Follow-up, Scheduling, Post-visit, Loyalty), the owner's office with live numbers, an escalation door with a bell and an event log. Only milestones animate: a client walks into Reception, an appointment card flies from Client Care to Scheduling, a star in Post-visit, a heart in Loyalty, the bell rings on an escalation. **Outside business hours the office goes dark but the screens stay on: "after hours — the AI keeps answering".**
+### The AI office
+
+A clay-model office where every person is one of the system's agents. It runs in English or Spanish, on a computer or a phone.
+
+| Agent | Desk | Workflows | Part |
+|---|---|---|---|
+| Valentina | Reception | Lead Capture | 1 |
+| Sofía | Client Care | WhatsApp Inbound, Booking | 2 |
+| Mateo | Follow-up | Nurture Sequences | 3 |
+| Lucía | Scheduling | Appointment Reminders | 4 |
+| Elena | Post-visit | Post-Service, Rating | 5 |
+| Daniel | Loyalty | Retention | 6 |
+
+- **Only milestones move the office.** A new lead walks in through the front door, a booking flies from Sofía's desk to Lucía's, and a bell rings at the owner's desk when a case needs her. Between milestones the agents take short breaks.
+- **It follows the spa's clock.** The light changes with the time of day. After closing, the lamps come on and the header reads "Closed: the AI keeps answering".
+- **The money goes first.** The estimated value and the return on cost sit above the office, next to leads, bookings, hours saved, reviews, returning clients and escalations. Clicking an agent shows what they do and what they did today.
+
+![A client story: Camila books at 10:18 p.m.](screenshots/client-story.jpg)
+
+**Follow a client.** Three example stories walk through the whole journey with the WhatsApp chat next to the office. The clients are fictional; the messages follow the system's real templates and timing.
+
+| Story | What it shows |
+|---|---|
+| [Camila](https://lumiere-office.pages.dev/?story=camila&lang=en) | Writes at 10 p.m., books within minutes and comes back three months later |
+| [Olivia](https://lumiere-office.pages.dev/?story=olivia&lang=en) | Goes quiet, replies to the second follow-up and reschedules |
+| [Renata](https://lumiere-office.pages.dev/?story=renata&lang=en) | Leaves upset, and the owner takes over that same evening |
+
+Live mode never shows chats, only events with first names.
+
+<p>
+  <img src="screenshots/office-night.jpg" alt="The office after closing time, with the lamps on" width="68%">
+  <img src="screenshots/client-story-phone.jpg" alt="Renata's story on a phone" width="26%">
+</p>
 
 ## Business Result
 
@@ -72,6 +107,8 @@ Demo month (October, generated demo data with the same sheets) — the numbers t
 | **ROI vs. a $1,800 retainer** | **3.2x** | **6.0x** |
 
 Tested live end to end with Twilio WhatsApp on the real system: a returning client booked a HydraFacial in the chat (*booking* + *client came back*), got the reminder and answered "sí" (*reminder confirmed*, event painted green in Calendar), rated it 5 (*review requested*), then asked for a person (*escalation*: bell, team/owner alert, assistant silent). Every milestone appeared in the public office within seconds. The weekly WhatsApp and the monthly email were delivered; the error alert sent one WhatsApp and throttled the second.
+
+<img src="screenshots/monthly-roi-report.png" alt="Monthly ROI report emailed to the owner" width="420">
 
 Running cost: the monthly note is one Sonnet call (< $0.01); everything else is fixed templates and Sheets reads.
 
@@ -96,7 +133,7 @@ n8n (self-hosted, Docker) · Claude API (Sonnet: monthly note; the part 2 assist
 | `p36e-office-feed.json` | Read-only GET webhook for the office in live mode |
 | `../01-lead-capture/p30-error-alert.json` | Error monitor: email to the builder + plain-words WhatsApp to the owner (throttled) + event |
 | `../01-lead-capture/p30-lead-capture.json` | Lead capture, now with its milestone node |
-| `office/` | The AI office page (simulation + live) |
+| `office/` | The AI office page (simulation, stories and live). Static files: open it with any local server |
 
 Updated in their own folders: `p31b` (escalation + "client came back" events, owner copy), `p31g` (booking + confirmation events), `p32a` · `p33a` · `p34a` · `p35a` (touch events), `p32c` (internal mode for owner reports: no unsubscribe link), `p34b` (review/escalation event, alert to owner + team). All IDs and credentials in the JSON files are placeholders (`YOUR_...`).
 
@@ -108,4 +145,6 @@ Updated in their own folders: `p31b` (escalation + "client came back" events, ow
 - **Compare months as months.** "Same number of days before" compares Oct 1–31 with Aug 31–Sep 30; full months must compare with the previous calendar month, and cost a full retainer.
 - **Demo data needs a real PRNG.** A simple LCG produced correlated draws: an 8 % no-show probability happened once in 148 visits. Mulberry32 fixed it — always check generated totals against the expected rates.
 - **Simulated clocks vs. dropped frames.** If the clock uses the animation's capped delta, a background tab slows the whole month down; real elapsed time drives the clock, the capped delta drives the sprites.
+- **A 3D look without 3D in the browser.** The office was modeled in three.js, but the full scene ran at 3–6 fps on a modest PC. The model became a photo studio: it exports the empty office at five times of day plus sprite sheets for each character, and the page only draws images. The 2D page runs at about 60 fps on the same machine. Height maps decide who stands behind a desk.
+- **Late answers need an owner.** Switching from live to simulation while a request was pending let the late answer overwrite the demo numbers. Each mode change now gets a number, and answers from an older one are dropped.
 - **The Error Workflow doesn't run for CLI executions** (`n8n execute`): to test it, use a temporary active webhook that fails on purpose.
