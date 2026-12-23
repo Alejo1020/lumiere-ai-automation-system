@@ -335,7 +335,7 @@ function Hero({ c }: { c: Copy }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLDivElement>(null);
-  const rect = useRef({ t: 0, r: 0, b: 0, l: 0, rad: 0 });
+  const rect = useRef({ t: 0, r: 0, b: 0, l: 0, rad: 0, x: 0, y: 0, scale: 1 });
   const version = useMotionValue(0);
   const [measured, setMeasured] = useState(false);
 
@@ -345,7 +345,12 @@ function Hero({ c }: { c: Copy }) {
       const s = slot.current?.getBoundingClientRect();
       const st = stage.current?.getBoundingClientRect();
       if (!s || !st || !s.width) return;
-      rect.current = { t: s.top - st.top, l: s.left - st.left, r: st.right - s.right, b: st.bottom - s.bottom, rad: s.width / 2 };
+      // While the arch is closed the film shrinks to fit it, with the face (43% across the 16:9 film) centred.
+      const l = s.left - st.left, t = s.top - st.top;
+      const scale = Math.max(s.height / st.height, s.width / st.width);
+      const face = 0.5 - 0.07 * Math.max(1, (st.height * 16) / 9 / st.width);
+      const x = Math.min(l, Math.max(l + s.width - st.width * scale, l + s.width / 2 - face * st.width * scale));
+      rect.current = { t, l, r: st.right - s.right, b: st.bottom - s.bottom, rad: s.width / 2, x, y: t + s.height - st.height * scale, scale };
       version.set(version.get() + 1);
       setMeasured(true);
     };
@@ -360,6 +365,11 @@ function Hero({ c }: { c: Copy }) {
   const clipPath = useTransform([p, version] as MotionValue<number>[], ([v]: number[]) => {
     const k = 1 - v, R = rect.current;
     return `inset(${R.t * k}px ${R.r * k}px ${R.b * k}px ${R.l * k}px round ${R.rad * k}px ${R.rad * k}px ${12 * k}px ${12 * k}px)`;
+  });
+  // Same linear path as the clip, so the film always covers the opening
+  const film = useTransform([p, version] as MotionValue<number>[], ([v]: number[]) => {
+    const k = 1 - v, R = rect.current;
+    return `translate(${R.x * k}px, ${R.y * k}px) scale(${1 + (R.scale - 1) * k})`;
   });
   const line1X = useTransform(p, [0, 1], ["0vw", "-42vw"]);
   const line2X = useTransform(p, [0, 1], ["0vw", "48vw"]);
@@ -439,7 +449,7 @@ function Hero({ c }: { c: Copy }) {
       <div ref={stage} className="grain sticky top-0 h-svh overflow-hidden">
         {/* The film layer: clipped to the arch, then opened to the full screen */}
         <motion.div aria-hidden={false} style={{ clipPath, opacity: measured ? 1 : 0 }} className="absolute inset-0 z-10">
-          {video}
+          <motion.div style={{ transform: film }} className="h-full w-full origin-top-left">{video}</motion.div>
           <motion.div style={{ opacity: veil }} className="absolute inset-0 bg-gradient-to-t from-plum via-plum/40 to-plum/10" />
         </motion.div>
         {grid}
